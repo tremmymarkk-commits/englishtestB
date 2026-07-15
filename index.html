@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบออนไลน์ ชุดวิชา 10111 ภาษาอังกฤษเพื่อการสื่อสาร (มสธ.) — Interactive Quiz 60 ข้อ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+  :root{
+    --navy:#0b2545;
+    --navy2:#13315c;
+    --gold:#c9a44c;
+    --gold-light:#f4e7c9;
+    --bg:#f7f7f5;
+    --easy:#2e7d32;
+    --med:#b8860b;
+    --hard:#b0263e;
+    --correct-bg:#e6f4ea;
+    --correct-border:#2e7d32;
+    --wrong-bg:#fdecec;
+    --wrong-border:#b0263e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:'Sarabun','TH Sarabun New',sans-serif;
+    background:var(--bg);
+    color:#222;
+    margin:0;
+    padding:0;
+    line-height:1.7;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff;
+    padding:36px 24px;
+    text-align:center;
+    border-bottom:6px solid var(--gold);
+    position:relative;
+  }
+  header h1{margin:0 0 8px;font-size:24px;font-weight:700;}
+  header p{margin:4px 0;color:var(--gold-light);font-size:15px;}
+  .wrap{max-width:900px;margin:0 auto;padding:24px;}
+
+  .instr{
+    background:#eef3f8;
+    border:1px solid #cdd9e5;
+    border-radius:8px;
+    padding:16px 20px;
+    margin-bottom:20px;
+    font-size:15px;
+  }
+  .instr strong{color:var(--navy);}
+
+  #progressBar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:#fff;
+    border-bottom:2px solid var(--gold);
+    padding:10px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    font-size:14px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+  }
+  #progressBar .track{
+    flex:1;
+    height:10px;
+    background:#e5e5e5;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  #progressBar .fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--gold),var(--navy2));
+    transition:width .2s ease;
+  }
+  #progressBar .count{color:var(--navy);font-weight:700;white-space:nowrap;}
+
+  .qcard{
+    border:2px solid #e2e2e2;
+    border-radius:10px;
+    margin-bottom:18px;
+    padding:18px 20px;
+    background:#fff;
+    scroll-margin-top:70px;
+    transition:border-color .2s, background .2s;
+  }
+  .qcard.correct{border-color:var(--correct-border);background:var(--correct-bg);}
+  .qcard.wrong{border-color:var(--wrong-border);background:var(--wrong-bg);}
+  .qmeta{margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .badge{
+    display:inline-block;
+    padding:2px 10px;
+    border-radius:12px;
+    font-size:12.5px;
+    font-weight:600;
+    color:#fff;
+  }
+  .badge-easy{background:var(--easy);}
+  .badge-med{background:var(--med);}
+  .badge-hard{background:var(--hard);}
+  .badge-unit{background:var(--navy2);}
+  .badge-result{margin-left:auto;font-size:13px;}
+  .badge-result.ok{background:var(--correct-border);}
+  .badge-result.no{background:var(--wrong-border);}
+
+  .qtext{font-weight:600;margin:8px 0 12px;font-size:16.5px;color:#111;}
+  .options{list-style:none;padding:0;margin:0;}
+  .options li{margin:6px 0;}
+  .options label{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:8px 12px;
+    border:1px solid #ddd;
+    border-radius:6px;
+    background:#fbfbfb;
+    cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .options label:hover{background:#f1f1f1;border-color:var(--gold);}
+  .options input[type="radio"]{margin-top:3px;accent-color:var(--navy);}
+  .options li.opt-correct label{background:var(--correct-bg);border-color:var(--correct-border);font-weight:600;}
+  .options li.opt-chosen-wrong label{background:var(--wrong-bg);border-color:var(--wrong-border);}
+  .opt-tag{margin-left:auto;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;}
+  .opt-tag.ok{background:var(--correct-border);color:#fff;}
+  .opt-tag.no{background:var(--wrong-border);color:#fff;}
+
+  .explain{
+    display:none;
+    margin-top:14px;
+    padding:12px 16px;
+    background:#fffdf5;
+    border-left:5px solid var(--gold);
+    border-radius:6px;
+    font-size:14.5px;
+  }
+  .explain .th-note{display:block;color:#333;margin-bottom:4px;}
+  .explain .en-note{display:block;color:var(--navy2);font-style:italic;}
+  .qcard.answered .explain{display:block;}
+
+  .controls{
+    position:sticky;
+    bottom:0;
+    background:#fff;
+    border-top:2px solid var(--gold);
+    padding:14px 20px;
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    box-shadow:0 -2px 6px rgba(0,0,0,0.08);
+  }
+  button.action-btn{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:12px 26px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:16px;
+    font-family:inherit;
+    font-weight:600;
+  }
+  button.action-btn:hover{background:var(--navy2);}
+  button.action-btn.secondary{background:#777;}
+  button.action-btn.secondary:hover{background:#555;}
+  button.action-btn:disabled{background:#bbb;cursor:not-allowed;}
+
+  #resultPanel{
+    display:none;
+    background:#fff;
+    border:2px solid var(--gold);
+    border-radius:10px;
+    padding:24px;
+    margin-bottom:24px;
+    text-align:center;
+  }
+  #resultPanel h2{color:var(--navy);margin-top:0;}
+  #scoreBig{font-size:48px;font-weight:700;color:var(--navy);}
+  #scorePct{font-size:20px;color:var(--gold);font-weight:700;}
+  .result-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:16px 0;}
+  .result-stat{
+    background:var(--gold-light);
+    border:1px solid var(--gold);
+    border-radius:8px;
+    padding:10px 18px;
+    min-width:110px;
+  }
+  .result-stat .n{font-size:22px;font-weight:700;color:var(--navy);}
+  .result-stat .l{font-size:13px;color:#555;}
+  #missList{
+    text-align:left;
+    max-width:600px;
+    margin:16px auto 0;
+    font-size:14.5px;
+  }
+  #missList a{
+    display:inline-block;
+    margin:3px 6px 3px 0;
+    padding:3px 10px;
+    background:var(--wrong-bg);
+    border:1px solid var(--wrong-border);
+    border-radius:14px;
+    color:var(--wrong-border);
+    text-decoration:none;
+    font-weight:600;
+    font-size:13px;
+  }
+  #missList a:hover{background:var(--wrong-border);color:#fff;}
+
+  .footer-note{
+    text-align:center;
+    color:#777;
+    font-size:13px;
+    padding:24px;
+  }
+
+  #unansweredWarning{
+    display:none;
+    background:#fff3e0;
+    border:1px solid #e0a800;
+    color:#7a5600;
+    padding:10px 16px;
+    border-radius:6px;
+    margin-bottom:16px;
+    font-size:14.5px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ชุดวิชา 10111 ภาษาอังกฤษเพื่อการสื่อสาร (English for Communication)</h1>
+  <p>แบบทดสอบออนไลน์แบบโต้ตอบ 60 ข้อ — ตอบแล้วรู้คะแนนทันที พร้อมเฉลยและคำอธิบายเป็นภาษาไทย-อังกฤษ</p>
+</header>
+
+<div id="progressBar">
+  <span class="count" id="progressCount">ตอบแล้ว 0 / 60</span>
+  <div class="track"><div class="fill" id="progressFill"></div></div>
+</div>
+
+<div class="wrap">
+
+  <div class="instr">
+    <strong>Instructions:</strong> Answer all 60 questions in English, then click "ตรวจคำตอบ / Check My Score" at the bottom. Your score and detailed feedback (correct answers + explanations in Thai and English) will appear instantly — both at the top of the page and next to each question.<br>
+    <strong class="th-note">คำชี้แจง:</strong> ตอบคำถามทั้ง 60 ข้อ (เป็นภาษาอังกฤษ) แล้วกดปุ่ม "ตรวจคำตอบ" ด้านล่างสุด ระบบจะคำนวณคะแนนและแสดงเฉลยพร้อมคำอธิบายภาษาไทย-อังกฤษให้ทันที ทั้งในกล่องสรุปด้านบนและใต้ข้อที่ตอบผิด
+  </div>
+
+  <div id="unansweredWarning">⚠️ กรุณาตอบให้ครบทุกข้อก่อนตรวจคำตอบ / Please answer all questions before checking your score.</div>
+
+  <div id="resultPanel">
+    <h2>ผลคะแนนของคุณ / Your Score</h2>
+    <div id="scoreBig">0 / 60</div>
+    <div id="scorePct">0%</div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="n" id="statCorrect">0</div><div class="l">ตอบถูก / Correct</div></div>
+      <div class="result-stat"><div class="n" id="statWrong">0</div><div class="l">ตอบผิด / Wrong</div></div>
+      <div class="result-stat"><div class="n" id="statEasy">0%</div><div class="l">ระดับง่าย / Easy</div></div>
+      <div class="result-stat"><div class="n" id="statMed">0%</div><div class="l">ระดับปานกลาง / Medium</div></div>
+      <div class="result-stat"><div class="n" id="statHard">0%</div><div class="l">ระดับยาก / Hard</div></div>
+    </div>
+    <div id="missWrap" style="display:none;">
+      <p><strong>ข้อที่ตอบผิด (คลิกเพื่อไปดูเฉลย) / Questions you missed (click to jump to the explanation):</strong></p>
+      <div id="missList"></div>
+    </div>
+  </div>
+
+  <form id="quizForm"></form>
+
+  <div class="controls">
+    <button type="button" class="action-btn" id="checkBtn">ตรวจคำตอบ / Check My Score</button>
+    <button type="button" class="action-btn secondary" id="resetBtn">เริ่มทำใหม่ / Retake Quiz</button>
+  </div>
+
+</div>
+
+<div class="footer-note">
+  จัดทำขึ้นจากการสำรวจและวิเคราะห์เนื้อหาชุดวิชา 10111 ภาษาอังกฤษเพื่อการสื่อสาร มสธ. (หน่วยที่ 1–15) เพื่อวัตถุประสงค์ในการทบทวนและเตรียมความพร้อมก่อนสอบเท่านั้น<br>
+  Prepared from a survey and analysis of STOU course 10111 (English for Communication), Units 1–15, for review and exam-preparation purposes only.
+</div>
+
+<script>
+const QUESTIONS = [
+{u:"Unit 1", d:"easy", q:`Which greeting is most appropriate when meeting someone in the evening?`,
+ opts:[`Good night.`,`Good evening.`,`Good afternoon.`,`Good day.`], c:1,
+ th:`ใช้ "Good evening" ตั้งแต่ประมาณ 18.00 น. เป็นต้นไป ส่วน "Good night" ใช้เมื่อจะลาก่อนนอนเท่านั้น`,
+ en:`"Good evening" is used from around 6 p.m. onward; "Good night" is only for saying goodbye before sleeping.`},
+
+{u:"Unit 1", d:"easy", q:`What does "sibling" mean?`,
+ opts:[`A cousin`,`A brother or sister`,`A grandparent`,`A neighbor`], c:1,
+ th:`sibling หมายถึงพี่น้อง (พี่ชาย/น้องชาย/พี่สาว/น้องสาว)`,
+ en:`"Sibling" refers to a brother or sister.`},
+
+{u:"Unit 1", d:"easy", q:`Choose the correct sentence.`,
+ opts:[`He live in Bangkok.`,`He living in Bangkok.`,`He lives in Bangkok.`,`He is live in Bangkok.`], c:2,
+ th:`ประธานเอกพจน์บุรุษที่ 3 (He) ต้องเติม -s ที่กริยาใน Present Simple`,
+ en:`Third-person singular subjects (He) require -s on the verb in Present Simple.`},
+
+{u:"Unit 1", d:"easy", q:`"sweep the floor" means the same as:`,
+ opts:[`mop the floor`,`clean the floor with a broom`,`paint the floor`,`polish the floor`], c:1,
+ th:`sweep the floor = กวาดพื้นด้วยไม้กวาด`,
+ en:`"Sweep the floor" means to clean the floor using a broom.`},
+
+{u:"Unit 2", d:"easy", q:`Which word begins a question asking for a reason?`,
+ opts:[`When`,`Why`,`Who`,`Which`], c:1,
+ th:`Why ใช้ถามหาเหตุผล`,
+ en:`"Why" is used to ask for a reason.`},
+
+{u:"Unit 2", d:"easy", q:`Which adverb of frequency means "0%"?`,
+ opts:[`Always`,`Sometimes`,`Never`,`Often`], c:2,
+ th:`Never = ไม่เคยเลย (0%)`,
+ en:`"Never" indicates 0% frequency.`},
+
+{u:"Unit 3", d:"easy", q:`Which sentence is used to thank someone for a meal?`,
+ opts:[`Thanks for the excellent meal.`,`Sorry for the meal.`,`Please give me the meal.`,`I don't like this meal.`], c:0,
+ th:`Thanks for + คำนาม/Gerund ใช้ระบุสิ่งที่ขอบคุณ`,
+ en:`"Thanks for + noun/gerund" specifies what you are thanking someone for.`},
+
+{u:"Unit 3", d:"easy", q:`Which expression introduces one person to another?`,
+ opts:[`Would you mind leaving?`,`I'd like to introduce you to my friend.`,`Can you repeat that?`,`How was the traffic?`], c:1,
+ th:`"I'd like to introduce you to..." เป็นสำนวนแนะนำบุคคลให้รู้จักกันโดยตรง`,
+ en:`"I'd like to introduce you to..." directly introduces one person to another.`},
+
+{u:"Unit 4", d:"easy", q:`What is the past simple form of "take"?`,
+ opts:[`taked`,`took`,`taken`,`taking`], c:1,
+ th:`take (base) - took (past) - taken (past participle)`,
+ en:`take → took (past simple) → taken (past participle).`},
+
+{u:"Unit 4", d:"easy", q:`This bag is _____ than that one. (heavy)`,
+ opts:[`heavy`,`heavier`,`heaviest`,`more heavy`], c:1,
+ th:`heavy มี 2 พยางค์ลงท้ายด้วย -y เปลี่ยนเป็น heavier`,
+ en:`"Heavy" (2 syllables, ends in -y) becomes "heavier" in the comparative.`},
+
+{u:"Unit 6", d:"easy", q:`"Nine to Five" most likely refers to:`,
+ opts:[`standard office working hours`,`a train timetable`,`a school schedule`,`shop closing time`], c:0,
+ th:`"Nine to Five" หมายถึงเวลาทำงานมาตรฐานในสำนักงาน`,
+ en:`"Nine to Five" refers to standard office working hours.`},
+
+{u:"Unit 7", d:"easy", q:`Which is the best way to ask a client what they would like to order?`,
+ opts:[`What would you like to order?`,`Why did you come here?`,`Do you like this table?`,`Are you tired?`], c:0,
+ th:`เป็นคำถามเปิดโอกาสให้ลูกค้าเลือกสั่งอาหารอย่างสุภาพ`,
+ en:`This question politely invites the client to choose what to order.`},
+
+{u:"Unit 13", d:"easy", q:`In "I'm interested in this movie," what part of speech is "interested"?`,
+ opts:[`Noun`,`Adjective`,`Adverb`,`Verb`], c:1,
+ th:`interested เป็นคำคุณศัพท์บอกความรู้สึกของผู้กระทำ`,
+ en:`"Interested" is an adjective describing the feeling of the person.`},
+
+{u:"Unit 14", d:"easy", q:`Before boarding a flight, what do passengers do FIRST at the airport?`,
+ opts:[`Check in the luggage`,`Go through passport control`,`Proceed to the gate`,`Claim baggage`], c:0,
+ th:`ลำดับที่สนามบิน: check-in → X-ray → departure card → passport control → gate`,
+ en:`Airport sequence: check-in → X-ray → departure card → passport control → gate.`},
+
+{u:"Unit 2", d:"easy", q:`I _____ read more. (expressing necessity)`,
+ opts:[`can`,`must`,`would`,`was`], c:1,
+ th:`must แสดงความจำเป็น (จำเป็นต้องทำ)`,
+ en:`"Must" expresses necessity/obligation.`},
+
+{u:"Unit 1", d:"easy", q:`Which question asks about someone's job?`,
+ opts:[`What do you do?`,`Where do you live?`,`How old are you?`,`What's your name?`], c:0,
+ th:`"What do you do?" ใช้ถามอาชีพ`,
+ en:`"What do you do?" asks about someone's occupation.`},
+
+{u:"Unit 11", d:"easy", q:`Which verb means "to boil food in steam" (a cooking method)?`,
+ opts:[`steam`,`grind`,`chop`,`scrape`], c:0,
+ th:`steam = นึ่ง เป็นวิธีทำอาหารด้วยไอน้ำ`,
+ en:`"Steam" means to cook food using steam.`},
+
+{u:"Unit 3", d:"easy", q:`Which phrase is a polite way to say goodbye while asking to stay in contact?`,
+ opts:[`Keep in touch.`,`Go away.`,`Leave me alone.`,`Never mind.`], c:0,
+ th:`"Keep in touch" หมายถึงติดต่อกันต่อไป`,
+ en:`"Keep in touch" means to stay in contact.`},
+
+{u:"Unit 2", d:"med", q:`Choose the sentence with correct wh-question word order.`,
+ opts:[`How do you practice listening and speaking?`,`How you do practice listening?`,`How practice do you listening?`,`Do how you practice listening?`], c:0,
+ th:`โครงสร้าง: Question word + กริยาช่วย + ประธาน + กริยาแท้ + ส่วนขยาย`,
+ en:`Structure: Question word + auxiliary verb + subject + main verb + complement.`},
+
+{u:"Unit 3", d:"med", q:`Would you mind _____ the window? It's a bit cold in here.`,
+ opts:[`close`,`to close`,`closing`,`closed`], c:2,
+ th:`Would you mind + V-ing เป็นโครงสร้างตายตัว`,
+ en:`"Would you mind + V-ing" is a fixed structure.`},
+
+{u:"Unit 3", d:"med", q:`You're coming to the party tonight, _____?`,
+ opts:[`are you`,`aren't you`,`don't you`,`won't you not`], c:1,
+ th:`ประโยคหลักเป็นบอกเล่า → tag เป็นปฏิเสธแบบย่อ`,
+ en:`A positive statement takes a negative tag (aren't you).`},
+
+{u:"Unit 3", d:"med", q:`Look! The kids _____ in the pool right now.`,
+ opts:[`swim`,`swam`,`are swimming`,`have swum`], c:2,
+ th:`เหตุการณ์กำลังเกิดขึ้นขณะพูด ใช้ Present Continuous`,
+ en:`An action happening right now uses Present Continuous (BE + V-ing).`},
+
+{u:"Unit 4", d:"med", q:`Change to passive voice: "They dried the leaves in the sunlight."`,
+ opts:[`The leaves dried in the sunlight.`,`The leaves were dried in the sunlight.`,`The leaves are dried in the sunlight.`,`The leaves have dried in the sunlight.`], c:1,
+ th:`Passive Voice อดีต: was/were + V3`,
+ en:`Past passive: was/were + past participle (V3).`},
+
+{u:"Unit 4", d:"med", q:`There _____ very few buildings at that spot years ago.`,
+ opts:[`use to be`,`used to be`,`used to being`,`use to being`], c:1,
+ th:`used to + infinitive base form ใช้กล่าวถึงสิ่งที่เคยเป็นในอดีตแต่ปัจจุบันไม่ใช่แล้ว`,
+ en:`"Used to + base verb" describes a past habit/state that is no longer true.`},
+
+{u:"Unit 4", d:"med", q:`What is the superlative form of "popular"?`,
+ opts:[`popularer`,`more popular`,`the most popular`,`popularest`], c:2,
+ th:`popular มี 3 พยางค์ ใช้ the most นำหน้า`,
+ en:`"Popular" (3 syllables) takes "the most" for the superlative.`},
+
+{u:"Unit 5", d:"med", q:`Which is the gentlest way to suggest a solution to a colleague's problem?`,
+ opts:[`You must do it now!`,`Maybe you could try talking to your manager.`,`I don't care what you do.`,`Why bother?`], c:1,
+ th:`ใช้ modal "could" ให้คำแนะนำอย่างนุ่มนวล`,
+ en:`The modal "could" gives a gentle, non-forceful suggestion.`},
+
+{u:"Unit 6", d:"med", q:`I _____ finish the report by Friday. (a plan already decided)`,
+ opts:[`am going to`,`was`,`did`,`have been`], c:0,
+ th:`"be going to" ใช้กับแผนการที่ตั้งใจไว้ล่วงหน้า`,
+ en:`"Be going to" is used for a plan decided in advance.`},
+
+{u:"Unit 11", d:"med", q:`You _____ brush your teeth twice a day. (a mild but firm recommendation)`,
+ opts:[`had better`,`was`,`did`,`is`], c:0,
+ th:`had better ใช้ให้คำแนะนำที่มีน้ำหนักมากกว่า should เล็กน้อย`,
+ en:`"Had better" gives a recommendation slightly stronger than "should."`},
+
+{u:"Unit 11", d:"med", q:`"Please fill in this form." is an example of what kind of sentence?`,
+ opts:[`Interrogative sentence`,`Imperative sentence`,`Exclamatory sentence`,`Passive sentence`], c:1,
+ th:`ประโยคคำสั่ง/ขอร้อง (Imperative) ขึ้นต้นด้วยกริยาโดยไม่มีประธาน`,
+ en:`Imperative sentences begin with the verb and have no stated subject.`},
+
+{u:"Unit 11", d:"med", q:`I bought this bag _____ carry my books. (purpose)`,
+ opts:[`so`,`to`,`because`,`although`], c:1,
+ th:`"to + V" แสดงวัตถุประสงค์ของการกระทำ`,
+ en:`"To + verb" expresses the purpose of an action.`},
+
+{u:"Unit 12", d:"med", q:`Which is the most polite way to ask a stranger for directions?`,
+ opts:[`Where's the bus stop?`,`Could you please tell me where the bus stop is?`,`Bus stop, where?`,`Tell bus stop!`], c:1,
+ th:`Could you please tell me + wh-clause เป็นการถามอย่างสุภาพ`,
+ en:`"Could you please tell me..." is a polite embedded question.`},
+
+{u:"Unit 13", d:"med", q:`This movie is really _____. (the movie causes this feeling)`,
+ opts:[`interested`,`interesting`,`interest`,`interests`], c:1,
+ th:`-ing form ใช้กับสิ่งที่เป็นสาเหตุทำให้เกิดความรู้สึก`,
+ en:`The -ing form describes the thing causing the feeling (the movie is interesting).`},
+
+{u:"Unit 13", d:"med", q:`_____ books is my favorite pastime.`,
+ opts:[`Read`,`To reading`,`Reading`,`Reads`], c:2,
+ th:`Gerund (V-ing) ทำหน้าที่เป็นประธานของประโยคได้`,
+ en:`A gerund (V-ing) can function as the subject of a sentence.`},
+
+{u:"Unit 14", d:"med", q:`Which step happens right AFTER passport control at the airport?`,
+ opts:[`Check-in counter`,`Fill out the departure card`,`Proceed to the gate for boarding`,`Check in the luggage`], c:2,
+ th:`ลำดับ: check-in → X-ray/departure card → passport control → proceed to gate`,
+ en:`Sequence: check-in → X-ray/departure card → passport control → proceed to gate.`},
+
+{u:"Unit 4", d:"med", q:`Water pollution _____ dyke construction in the area.`,
+ opts:[`results in`,`results from`,`leads to`,`causes`], c:1,
+ th:`"results from" = เป็นผลมาจาก (ผลอยู่หน้า สาเหตุอยู่หลัง)`,
+ en:`"Results from" means "is caused by" (effect comes first, cause follows).`},
+
+{u:"Unit 4", d:"med", q:`What meaning does the prefix "un-" add in "unreasonable"?`,
+ opts:[`full of`,`not / opposite`,`related to`,`made of`], c:1,
+ th:`un- เป็น negative prefix ทำให้คำมีความหมายตรงข้าม/ปฏิเสธ`,
+ en:`"Un-" is a negative prefix that reverses or negates the meaning.`},
+
+{u:"Unit 1", d:"med", q:`Which is the correct contraction of "I have got"?`,
+ opts:[`I've got`,`I'll got`,`I'd got`,`I'm got`], c:0,
+ th:`I've got = I have got`,
+ en:`"I've got" is the contraction of "I have got."`},
+
+{u:"Unit 2", d:"med", q:`"friendship" is formed from "friend" plus which suffix, and what part of speech does it become?`,
+ opts:[`-ly, adverb`,`-ship, noun`,`-ful, adjective`,`-en, verb`], c:1,
+ th:`-ship เปลี่ยนคำให้เป็นคำนามแสดงสภาวะ/ความสัมพันธ์`,
+ en:`"-ship" turns a word into a noun expressing a state or relationship.`},
+
+{u:"Unit 3", d:"med", q:`Which is a correct way to offer help without specifying the task?`,
+ opts:[`Can I help you?`,`Would you help?`,`Help me?`,`You help me.`], c:0,
+ th:`"Can I help you?" เป็นการเสนอความช่วยเหลือแบบกว้างๆ ไม่ระบุเรื่อง`,
+ en:`"Can I help you?" is a general offer of help without specifying the task.`},
+
+{u:"Unit 6", d:"med", q:`Which sentence correctly describes a routine task using present simple?`,
+ opts:[`She check emails every morning.`,`She checks emails every morning.`,`She checking emails every morning.`,`She is check emails every morning.`], c:1,
+ th:`ประธานเอกพจน์บุรุษที่ 3 (She) ต้องเติม -s ที่กริยา`,
+ en:`Third-person singular (She) requires -s on the verb.`},
+
+{u:"Unit 12", d:"med", q:`Which word best describes "fast heartbeats" and "tense muscles" as used in a health context?`,
+ opts:[`symptoms`,`hobbies`,`destinations`,`ingredients`], c:0,
+ th:`คำเหล่านี้เป็น "symptoms" หรืออาการที่บ่งบอกการเจ็บป่วย`,
+ en:`These are "symptoms" — signs indicating illness.`},
+
+{u:"Unit 14", d:"med", q:`Which nationality word matches the country "Thailand"?`,
+ opts:[`Thai`,`Thailandese`,`Thailish`,`Thainese`], c:0,
+ th:`Thailand → Thai เป็นคำแสดงสัญชาติที่ถูกต้อง`,
+ en:`"Thailand" → "Thai" is the correct nationality word.`},
+
+{u:"Unit 4", d:"hard", q:`"I have a cold," she said. Change to reported speech.`,
+ opts:[`She said she has a cold.`,`She said she had a cold.`,`She said she is having a cold.`,`She said she will have a cold.`], c:1,
+ th:`Present simple ในคำพูดตรง เปลี่ยนเป็น Past simple เมื่อรายงาน`,
+ en:`Present simple in direct speech shifts to past simple in reported speech.`},
+
+{u:"Unit 4", d:"hard", q:`Suda said to Wit, "I need your help." Which reported version is correct?`,
+ opts:[`Suda told Wit that she needed his help.`,`Suda told Wit that I need your help.`,`Suda said Wit that she needs his help.`,`Suda told Wit she will need his help.`], c:0,
+ th:`ต้องเปลี่ยนทั้ง pronoun (I→she, your→his) และ tense (need→needed)`,
+ en:`Both the pronouns (I→she, your→his) and the tense (need→needed) must change.`},
+
+{u:"Unit 12", d:"hard", q:`It is necessary that he _____ the report immediately. (subjunctive)`,
+ opts:[`submits`,`submit`,`submitted`,`submitting`], c:1,
+ th:`Subjunctive: it is necessary that + ประธาน + V base form (ไม่ผันตามประธาน)`,
+ en:`Subjunctive: "it is necessary that" + subject + base form verb (no agreement with subject).`},
+
+{u:"Unit 12", d:"hard", q:`If I _____ harder, I would have passed the exam.`,
+ opts:[`studied`,`had studied`,`have studied`,`study`], c:1,
+ th:`Third Conditional: If + had + V3, would have + V3 (สมมติเหตุการณ์ในอดีตที่ไม่เกิดขึ้นจริง)`,
+ en:`Third conditional: If + had + V3, would have + V3 (a hypothetical unreal past).`},
+
+{u:"Unit 12", d:"hard", q:`You _____ have called me before you left. (something that should have happened but didn't)`,
+ opts:[`must`,`should`,`can`,`will`], c:1,
+ th:`should + have + V3 แสดงว่าน่าจะทำแต่ไม่ได้ทำในอดีต`,
+ en:`"Should + have + V3" expresses something that should have happened but didn't.`},
+
+{u:"Unit 4", d:"hard", q:`Choose the correct passive form of "They gather the salt into big piles."`,
+ opts:[`The salt gathers into big piles.`,`The salt is gathered into big piles.`,`The salt was gather into big piles.`,`The salt gathered into big piles by them.`], c:1,
+ th:`Passive: The salt is gathered into big piles (present passive ตามกระบวนการที่ทำเป็นประจำ)`,
+ en:`Passive: "The salt is gathered into big piles" — present passive for a habitual process.`},
+
+{u:"Unit 11", d:"hard", q:`Choose the correctly ordered adjective sequence (size + age + origin + material + purpose + noun).`,
+ opts:[`a Thai old large silk shopping bag`,`a large old Thai silk shopping bag`,`a silk large Thai old shopping bag`,`a shopping large old Thai silk bag`], c:1,
+ th:`ลำดับ: ขนาด(large) + อายุ(old) + ที่มา(Thai) + วัสดุ(silk) + จุดประสงค์(shopping) + นาม(bag)`,
+ en:`Order: size(large) + age(old) + origin(Thai) + material(silk) + purpose(shopping) + noun(bag).`},
+
+{u:"Unit 12", d:"hard", q:`The committee recommends that the policy _____ reviewed.`,
+ opts:[`is`,`be`,`was`,`being`], c:1,
+ th:`recommend that + ประธาน + (should) + V base form → "be" ไม่ผันรูป`,
+ en:`"Recommend that" + subject + (should) + base verb → "be" stays unconjugated.`},
+
+{u:"Unit 13", d:"hard", q:`"She is always losing her keys." What does this sentence imply?`,
+ opts:[`A neutral fact with no emotion`,`Annoyance at a repeated behavior`,`A future event`,`A command`], c:1,
+ th:`Present Continuous + always/constantly สื่อความรำคาญต่อพฤติกรรมซ้ำๆ`,
+ en:`Present Continuous + "always" expresses annoyance at a repeated behavior.`},
+
+{u:"Unit 4", d:"hard", q:`The dykes were built to prevent flooding. _____, the sea water could no longer circulate.`,
+ opts:[`Because`,`As a result`,`Although`,`Since`], c:1,
+ th:`"As a result" เป็นคำเชื่อมแสดงผลลัพธ์ ไม่ใช่คำแสดงเหตุ`,
+ en:`"As a result" is a connector showing consequence, not cause.`},
+
+{u:"Unit 14", d:"hard", q:`Which sentence correctly uses future continuous tense to describe an action in progress at a future time?`,
+ opts:[`This time tomorrow, I will be boarding the plane.`,`This time tomorrow, I board the plane.`,`This time tomorrow, I boarded the plane.`,`This time tomorrow, I have boarded the plane.`], c:0,
+ th:`Future Continuous: will be + V-ing บรรยายเหตุการณ์ที่จะกำลังดำเนินอยู่ ณ เวลาหนึ่งในอนาคต`,
+ en:`Future continuous: "will be + V-ing" describes an action in progress at a future point in time.`},
+
+{u:"Unit 3", d:"hard", q:`"Would you mind holding a party for Nancy?" — Which response politely DECLINES?`,
+ opts:[`Of course not.`,`I'm afraid so, I already have another appointment.`,`Not at all.`,`Certainly not, go ahead.`], c:1,
+ th:`คำถามแบบ "Would you mind...?" การปฏิเสธต้องตอบ "I'm afraid so" ไม่ใช่ "Of course not" (ซึ่งเป็นการตอบรับ)`,
+ en:`With "Would you mind...?" a refusal is "I'm afraid so," not "Of course not" (which means agreement).`},
+
+{u:"Unit 4", d:"hard", q:`This palace _____ in an old European style many years ago.`,
+ opts:[`built`,`was built`,`is built`,`has built`], c:1,
+ th:`Passive + Past Simple: was/were + V3`,
+ en:`Passive + past simple: was/were + past participle (V3).`},
+
+{u:"Unit 12", d:"hard", q:`He insisted that she _____ present at the meeting.`,
+ opts:[`is`,`was`,`be`,`being`], c:2,
+ th:`insist that + ประธาน + (should) + V base form → "be"`,
+ en:`"Insist that" + subject + (should) + base verb → "be."`},
+
+{u:"Unit 4", d:"hard", q:`"environmental" is formed by adding the suffix "-al" to "environment." What change occurs?`,
+ opts:[`It becomes a verb meaning "to create an environment"`,`It becomes an adjective meaning "related to the environment"`,`It becomes an adverb meaning "in an environmentally friendly way"`,`It remains a noun, just in plural form`], c:1,
+ th:`-al เปลี่ยนคำนามเป็นคำคุณศัพท์ แปลว่า "เกี่ยวกับ"`,
+ en:`"-al" changes a noun into an adjective meaning "related to."`},
+
+{u:"Unit 4", d:"hard", q:`Which sentence correctly uses "since" to express a REASON (not time)?`,
+ opts:[`Since you're the best cook, how about showing off your skills?`,`I have lived here since 2010.`,`She has been waiting since morning.`,`We haven't met since last year.`], c:0,
+ th:`"since" ในตัวอย่าง A ใช้แสดงเหตุผล (เพราะว่า) ส่วนตัวเลือกอื่นแสดงเวลา`,
+ en:`"Since" in option A shows a reason ("because"); the other options show time.`},
+
+{u:"Unit 12", d:"hard", q:`Could you please tell me _____ the meeting starts? (polite embedded question)`,
+ opts:[`when does`,`when`,`does when`,`when is`], c:1,
+ th:`ประโยคคำถามฝัง (embedded question) ใช้ลำดับคำแบบประโยคบอกเล่า ไม่กลับกริยาช่วยมาไว้หน้าประธาน`,
+ en:`Embedded questions use statement word order, without inverting the auxiliary before the subject.`},
+
+{u:"Unit 15", d:"hard", q:`Which grammar point below is generally considered the MOST challenging for learners, based on its need for multi-step sentence transformation across tense, pronoun, and time expressions?`,
+ opts:[`Present simple tense`,`Reported speech`,`Greetings and introductions`,`Family vocabulary`], c:1,
+ th:`Reported Speech ต้องปรับทั้ง tense, pronoun และคำบอกเวลาไปพร้อมกัน จึงถือเป็นจุดที่ยากที่สุดจุดหนึ่งของชุดวิชานี้`,
+ en:`Reported speech requires simultaneous changes to tense, pronouns, and time expressions, making it one of the most challenging points in this course.`}
+];
+
+const form = document.getElementById('quizForm');
+const badgeClass = {easy:'badge-easy', med:'badge-med', hard:'badge-hard'};
+const badgeLabel = {easy:'Easy', med:'Medium', hard:'Hard'};
+
+QUESTIONS.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.id = 'q' + idx;
+
+  const optsHtml = item.opts.map((opt, oi) => {
+    const letter = String.fromCharCode(65 + oi);
+    return `<li data-oi="${oi}">
+      <label>
+        <input type="radio" name="q${idx}" value="${oi}">
+        <span><span class="opt-letter">${letter}.</span> ${opt}</span>
+        <span class="opt-tag" style="display:none;"></span>
+      </label>
+    </li>`;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="qmeta">
+      <span class="badge badge-unit">${item.u}</span>
+      <span class="badge ${badgeClass[item.d]}">${badgeLabel[item.d]}</span>
+      <span class="badge badge-result" style="display:none;"></span>
+    </div>
+    <div class="qtext">${idx + 1}. ${item.q}</div>
+    <ul class="options">${optsHtml}</ul>
+    <div class="explain">
+      <span class="th-note"><strong>คำอธิบาย:</strong> ${item.th}</span>
+      <span class="en-note"><strong>Explanation:</strong> ${item.en}</span>
+    </div>
+  `;
+  form.appendChild(card);
+});
+
+function updateProgress(){
+  let answered = 0;
+  QUESTIONS.forEach((item, idx) => {
+    if (form.querySelector(`input[name="q${idx}"]:checked`)) answered++;
+  });
+  document.getElementById('progressCount').textContent = `ตอบแล้ว ${answered} / ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = (answered / QUESTIONS.length * 100) + '%';
+  return answered;
+}
+
+form.addEventListener('change', updateProgress);
+updateProgress();
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  const answered = updateProgress();
+  if (answered < QUESTIONS.length) {
+    document.getElementById('unansweredWarning').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return;
+  }
+  document.getElementById('unansweredWarning').style.display = 'none';
+
+  let correctCount = 0;
+  let missed = [];
+  let byDiff = {easy:{c:0,t:0}, med:{c:0,t:0}, hard:{c:0,t:0}};
+
+  QUESTIONS.forEach((item, idx) => {
+    const card = document.getElementById('q' + idx);
+    const selected = form.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value) : -1;
+    const isCorrect = selVal === item.c;
+
+    byDiff[item.d].t++;
+    if (isCorrect) { byDiff[item.d].c++; correctCount++; }
+    else { missed.push(idx); }
+
+    card.classList.remove('correct','wrong');
+    card.classList.add('answered');
+    card.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    const resultBadge = card.querySelector('.badge-result');
+    resultBadge.style.display = 'inline-block';
+    resultBadge.textContent = isCorrect ? '✓ ถูกต้อง / Correct' : '✗ ผิด / Wrong';
+    resultBadge.classList.remove('ok','no');
+    resultBadge.classList.add(isCorrect ? 'ok' : 'no');
+
+    card.querySelectorAll('.options li').forEach(li => {
+      const oi = parseInt(li.dataset.oi);
+      const tag = li.querySelector('.opt-tag');
+      li.classList.remove('opt-correct','opt-chosen-wrong');
+      tag.style.display = 'none';
+      tag.textContent = '';
+      tag.classList.remove('ok','no');
+
+      if (oi === item.c) {
+        li.classList.add('opt-correct');
+        tag.style.display = 'inline-block';
+        tag.textContent = 'เฉลย / Answer';
+        tag.classList.add('ok');
+      }
+      if (oi === selVal && selVal !== item.c) {
+        li.classList.add('opt-chosen-wrong');
+        tag.style.display = 'inline-block';
+        tag.textContent = 'คุณเลือก / Your choice';
+        tag.classList.add('no');
+      }
+    });
+
+    card.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = Math.round(correctCount / total * 100);
+
+  document.getElementById('scoreBig').textContent = `${correctCount} / ${total}`;
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = total - correctCount;
+  document.getElementById('statEasy').textContent = byDiff.easy.t ? Math.round(byDiff.easy.c / byDiff.easy.t * 100) + '%' : '-';
+  document.getElementById('statMed').textContent = byDiff.med.t ? Math.round(byDiff.med.c / byDiff.med.t * 100) + '%' : '-';
+  document.getElementById('statHard').textContent = byDiff.hard.t ? Math.round(byDiff.hard.c / byDiff.hard.t * 100) + '%' : '-';
+
+  const missWrap = document.getElementById('missWrap');
+  const missList = document.getElementById('missList');
+  missList.innerHTML = '';
+  if (missed.length > 0) {
+    missWrap.style.display = 'block';
+    missed.forEach(idx => {
+      const a = document.createElement('a');
+      a.href = '#q' + idx;
+      a.textContent = 'ข้อ ' + (idx + 1);
+      missList.appendChild(a);
+    });
+  } else {
+    missWrap.style.display = 'none';
+  }
+
+  document.getElementById('resultPanel').style.display = 'block';
+  document.getElementById('checkBtn').disabled = true;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  form.reset();
+  document.querySelectorAll('.qcard').forEach(card => {
+    card.classList.remove('correct','wrong','answered');
+    card.querySelector('.badge-result').style.display = 'none';
+    card.querySelectorAll('.options li').forEach(li => {
+      li.classList.remove('opt-correct','opt-chosen-wrong');
+      const tag = li.querySelector('.opt-tag');
+      tag.style.display = 'none';
+      tag.textContent = '';
+    });
+    card.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = false);
+  });
+  document.getElementById('resultPanel').style.display = 'none';
+  document.getElementById('unansweredWarning').style.display = 'none';
+  document.getElementById('checkBtn').disabled = false;
+  updateProgress();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+</script>
+
+</body>
+</html>
